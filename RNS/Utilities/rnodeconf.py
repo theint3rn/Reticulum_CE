@@ -223,6 +223,11 @@ class ROM():
     MODEL_DE            = 0xDE # Xiao ESP32S3 with Wio-SX1262 module, 433 MHz
     MODEL_DD            = 0xDD # Xiao ESP32S3 with Wio-SX1262 module, 868 MHz
 
+    PRODUCT_XIAO_NRF52  = 0x18
+    BOARD_XIAO_NRF52    = 0x53
+    MODEL_19            = 0x19 # Xiao nRF52840 with Wio-SX1262 module, 433 MHz
+    MODEL_1A            = 0x1A # Xiao nRF52840 with Wio-SX1262 module, 868/915 MHz
+
     PRODUCT_HMBRW  = 0xF0
     MODEL_FF       = 0xFF
     MODEL_FE       = 0xFE
@@ -293,6 +298,7 @@ products = {
     ROM.PRODUCT_OPENCOM_XL: "openCom XL",
     ROM.PRODUCT_HELTEC_T114: "Heltec Mesh Node T114",
     ROM.PRODUCT_XIAO_S3: "Seeed XIAO ESP32S3 Wio-SX1262",
+    ROM.PRODUCT_XIAO_NRF52: "Seeed XIAO nRF52840 Wio-SX1262",
 }
 
 platforms = {
@@ -352,6 +358,8 @@ models = {
     0x21: [820000000, 960000000, 22, "820 - 960 MHz", "rnode_firmware_opencom_xl.zip", "SX1262 + SX1280"],
     0xDE: [420000000, 520000000, 22, "420 - 520 MHz", "rnode_firmware_xiao_esp32s3.zip", "SX1262"],
     0xDD: [850000000, 950000000, 22, "850 - 950 MHz", "rnode_firmware_xiao_esp32s3.zip", "SX1262"],
+    0x19: [420000000, 520000000, 22, "420 - 520 MHz", "rnode_firmware_xiao_nrf52840.zip", "SX1262"],
+    0x1A: [850000000, 950000000, 22, "850 - 950 MHz", "rnode_firmware_xiao_nrf52840.zip", "SX1262"],
     0xFE: [100000000, 1100000000, 17, "(Band capabilities unknown)", None, "Unknown"],
     0xFF: [100000000, 1100000000, 14, "(Band capabilities unknown)", None, "Unknown"],
 }
@@ -1511,6 +1519,7 @@ def main():
         parser.add_argument("--recondition-display", action="store_true", help="Start display reconditioning")
 
         parser.add_argument("--np", action="store", metavar="i", type=int, default=None, help="Set NeoPixel intensity (0-255)")
+        parser.add_argument("--leds", action="store", choices=["on", "off"], default=None, help="Turn status LEDs on or off, on boards that support it")
 
         parser.add_argument("--freq", action="store", metavar="Hz", type=int, default=None, help="Frequency in Hz for TNC mode")
         parser.add_argument("--bw", action="store", metavar="Hz", type=int, default=None, help="Bandwidth in Hz for TNC mode")
@@ -1884,6 +1893,7 @@ def main():
             print("[14] LilyGO T-Deck")
             print("[15] Heltec T114")
             print("[16] Seeed XIAO ESP32S3 Wio-SX1262")
+            print("[17] Seeed XIAO nRF52840 Wio-SX1262")
             print("")
             print("---------------------------------------------------------------------------")
             print("\nEnter the number that matches your device type:\n? ", end="")
@@ -1892,7 +1902,7 @@ def main():
             try:
                 c_dev = int(input())
                 c_mod = False
-                if c_dev < 1 or c_dev > 16:
+                if c_dev < 1 or c_dev > 17:
                     raise ValueError()
                 elif c_dev == 1:
                     selected_product = ROM.PRODUCT_RNODE
@@ -2108,6 +2118,19 @@ def main():
                     print("")
                     print("---------------------------------------------------------------------------")
                     print("                 SeeedStudio XIAO esp32s3 wio RNode Installer")
+                    print("")
+                    print("Important! Using RNode firmware on SeeedStudio XIAO/wio devices should currently be")
+                    print("considered experimental. It is not intended for production or critical use.")
+                    print("The currently supplied firmware is provided AS-IS as a courtesy to those")
+                    print("who would like to experiment with it. Hit enter to continue.")
+                    print("---------------------------------------------------------------------------")
+                    input()
+                elif c_dev == 17:
+                    selected_product = ROM.PRODUCT_XIAO_NRF52
+                    clear()
+                    print("")
+                    print("---------------------------------------------------------------------------")
+                    print("               SeeedStudio XIAO nRF52840 Wio-SX1262 RNode Installer")
                     print("")
                     print("Important! Using RNode firmware on SeeedStudio XIAO/wio devices should currently be")
                     print("considered experimental. It is not intended for production or critical use.")
@@ -2499,6 +2522,28 @@ def main():
                 except Exception as e:
                     print("That band does not exist, exiting now.")
                     exit()
+
+            elif selected_product == ROM.PRODUCT_XIAO_NRF52:
+                selected_mcu = ROM.MCU_NRF52
+                print("\nWhat band is this XIAO nRF52840 Wio-SX1262 kit for?\n")
+                print("[1] 433 MHz")
+                print("[2] 868 MHz")
+                print("[3] 915 MHz")
+                print("[4] 923 MHz")
+                print("\n? ", end="")
+                try:
+                    c_model = int(input())
+                    if c_model < 1 or c_model > 4:
+                        raise ValueError()
+                    elif c_model == 1:
+                        selected_model = ROM.MODEL_19
+                        selected_platform = ROM.PLATFORM_NRF52
+                    elif c_model > 1:
+                        selected_model = ROM.MODEL_1A
+                        selected_platform = ROM.PLATFORM_NRF52
+                except Exception as e:
+                    print("That band does not exist, exiting now.")
+                    graceful_exit()
 
             elif selected_product == ROM.PRODUCT_RAK4631:
                 selected_mcu = ROM.MCU_NRF52
@@ -3873,6 +3918,10 @@ def main():
                     di = 255
                 RNS.log("Setting NeoPixel intensity to "+str(di))
                 rnode.set_neopixel_intensity(di)
+
+            if isinstance(args.leds, str):
+                RNS.log("Turning status LEDs "+args.leds)
+                rnode.set_neopixel_intensity(255 if args.leds == "on" else 0)
 
             if isinstance(args.display_addr, str):
                 set_addr = False
