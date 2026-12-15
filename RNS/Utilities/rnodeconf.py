@@ -4523,11 +4523,14 @@ def main():
                         print("Bandwidth in Hz:\t", end="")
                         rnode.bandwidth = int(input())
 
-                    if args.txp != None and (args.txp >= 0 and args.txp <= 17):
+                    if args.txp != None and (args.txp >= 0 and args.txp <= 30):
                         rnode.txpower = args.txp
                     else:
                         print("TX Power in dBm:\t", end="")
                         rnode.txpower = int(input())
+
+                    if rnode.model in models and rnode.txpower > models[rnode.model][2]:
+                        RNS.log("Note: "+str(rnode.txpower)+" dBm is above this device's maximum of "+str(models[rnode.model][2])+" dBm, the device will use its maximum")
 
                     if args.sf:
                         rnode.sf = args.sf
