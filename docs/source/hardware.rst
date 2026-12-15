@@ -325,6 +325,51 @@ by adding the :ref:`relevant interface section<interfaces-rnode>` to the configu
 file of Reticulum. In the configuraion you can specify all interface parameters,
 such as serial port and on-air parameters.
 
+.. _rnode-antenna-spacing:
+
+Co-locating Antennas
+^^^^^^^^^^^^^^^^^^^^
+When an RNode is installed next to another LoRa radio, for example a Meshtastic
+node or a second RNode on the same mast, the transmitter of one radio can
+desensitise the receiver of the other, even when they use different channels.
+Put the radios at least 1 MHz apart in frequency, and give the antennas as much
+isolation as possible.
+
+Stacking vertical antennas directly above each other gives far more isolation than
+placing them side by side, because a vertical antenna radiates very little straight
+up or down. The table below gives approximate isolation for vertically stacked
+antennas in the 900 MHz band, where one wavelength (λ) is about 33 cm. At 433 MHz,
+one wavelength is about 69 cm, so all distances scale up accordingly.
+
+========================  ===========  ==============================  ========================
+Gap between antennas      Isolation    22 dBm TX at other receiver     Suitability
+========================  ===========  ==============================  ========================
+0.5 λ (~16 cm)            ~30–35 dB    about −10 dBm                   Not recommended
+1 λ (~33 cm)              ~40–45 dB    about −20 dBm                   Borderline
+2 λ (~66 cm)              ~50 dB       about −30 dBm                   Recommended
+========================  ===========  ==============================  ========================
+
+These are estimates. Actual isolation depends on the antennas, mast and nearby
+objects. If the neighbouring radio transmits at more than 22 dBm, use a larger gap.
+
+When mounting stacked antennas:
+
+- Measure the gap from the top of the lower antenna to the bottom of the upper one,
+  not between their centres.
+- Keep the antennas exactly in line. Any sideways offset reduces isolation quickly.
+- Keep both antennas vertical, so they use the same polarisation as the rest of the
+  network.
+- Route the coax of the lower antenna down the mast, away from the upper antenna.
+
+A single antenna can also be shared through a duplexer or band-pass filter
+with enough isolation at the spacing between the two channels.
+
+To check the installation, run ``rnprobe`` against a remote node while the
+neighbouring radio is idle, then again while it is transmitting regularly. Compare the
+packet loss, and watch the noise floor and interference readings in ``rnstatus``.
+If either gets noticeably worse while the other radio transmits, increase the
+vertical gap or the frequency spacing.
+
 
 WiFi-based Hardware
 ===================
