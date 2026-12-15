@@ -240,6 +240,20 @@ Heltec T114
 
 ------------
 
+Seeed XIAO nRF52840 Wio-SX1262
+""""""""""""""""""""""""""""""
+- **Transceiver IC** Semtech SX1262
+- **Device Platform** nRF52
+- **Manufacturer** `Seeed Studio <https://www.seeedstudio.com>`_
+
+The XIAO nRF52840 with the Wio-SX1262 kit board on its pin headers. The
+auto-installer fetches the firmware for this board from the
+`theint3rn/RNode_Firmware_CE <https://github.com/theint3rn/RNode_Firmware_CE/releases>`_
+releases. The status LEDs can be turned off to save power with
+``rnodeconf --leds off``.
+
+------------
+
 .. image:: graphics/board_heltec32v4.png
     :width: 58%
     :align: center
