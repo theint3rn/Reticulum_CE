@@ -60,6 +60,12 @@ rnode_port = None
 rnode_baudrate = 115200
 known_keys = [["unsigned.io", "30819f300d06092a864886f70d010101050003818d0030818902818100bf831ebd99f43b477caf1a094bec829389da40653e8f1f83fc14bf1b98a3e1cc70e759c213a43f71e5a47eb56a9ca487f241335b3e6ff7cdde0ee0a1c75c698574aeba0485726b6a9dfc046b4188e3520271ee8555a8f405cf21f81f2575771d0b0887adea5dd53c1f594f72c66b5f14904ffc2e72206a6698a490d51ba1105b0203010001"], ["unsigned.io", "30819f300d06092a864886f70d010101050003818d0030818902818100e5d46084e445595376bf7efd9c6ccf19d39abbc59afdb763207e4ff68b8d00ebffb63847aa2fe6dd10783d3ea63b55ac66f71ad885c20e223709f0d51ed5c6c0d0b093be9e1d165bb8a483a548b67a3f7a1e4580f50e75b306593fa6067ae259d3e297717bd7ff8c8f5b07f2bed89929a9a0321026cf3699524db98e2d18fb2d020300ff39"]]
 firmware_update_url = "https://github.com/markqvist/RNode_Firmware/releases/download/"
+
+# Firmware files that are not published in the default release location.
+# These are fetched from the listed release URL, unless --fw-url is given.
+board_firmware_urls = {
+    "rnode_firmware_xiao_nrf52840.zip": "https://github.com/theint3rn/RNode_Firmware_CE/releases/",
+}
 fw_filename = None
 fw_url = None
 mapped_model = None
@@ -1239,7 +1245,10 @@ selected_hash = None
 firmware_version_url          = "https://github.com/markqvist/rnode_firmware/releases/latest/download/release.json"
 fallback_firmware_version_url = "https://github.com/markqvist/rnode_firmware/releases/latest/download/release.json"
 def ensure_firmware_file(fw_filename):
-    global selected_version, selected_hash, upd_nocheck
+    global selected_version, selected_hash, upd_nocheck, fw_url
+    if fw_url == None and fw_filename in board_firmware_urls:
+        fw_url = board_firmware_urls[fw_filename]
+        RNS.log("Using default firmware location for this board: "+fw_url)
     if fw_filename == "extracted_rnode_firmware.zip":
         vfpath = EXT_DIR+"/extracted_rnode_firmware.version"
         if os.path.isfile(vfpath):
